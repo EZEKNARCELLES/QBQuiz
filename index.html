@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBooks Desktop Knowledge Check</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            background: #2b67a1;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .quiz-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .quiz-header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-container {
+            padding: 40px;
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question-number {
+            color: #2b67a1;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+        }
+
+        .scenario-box {
+            background: #f8f9fb;
+            border-left: 4px solid #2b67a1;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+        }
+
+        .scenario-label {
+            color: #2b67a1;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .scenario-text {
+            color: #333;
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 25px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e4e8;
+            border-radius: 8px;
+            padding: 18px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:hover {
+            border-color: #2b67a1;
+            background: #f8f9fb;
+            transform: translateX(5px);
+        }
+
+        .option-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #2b67a1;
+            border-radius: 50%;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .option-radio::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: #2b67a1;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            transition: transform 0.2s ease;
+        }
+
+        .option.selected .option-radio::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .option.selected {
+            border-color: #2b67a1;
+            background: #f0f5fa;
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: #f0fdf4;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #fef2f2;
+        }
+
+        .option-text {
+            font-size: 16px;
+            color: #333;
+            flex: 1;
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.correct {
+            background: #f0fdf4;
+            border-left: 4px solid #28a745;
+            color: #1e5f30;
+        }
+
+        .feedback.incorrect {
+            background: #fef2f2;
+            border-left: 4px solid #dc3545;
+            color: #7f1d1d;
+        }
+
+        .feedback-icon {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #2b67a1;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #234f7d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(43, 103, 161, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e0e4e8;
+            color: #333;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #d0d4d8;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-container {
+            display: none;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .results-container.show {
+            display: block;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: #2b67a1;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            box-shadow: 0 8px 16px rgba(43, 103, 161, 0.3);
+        }
+
+        .score-number {
+            font-size: 56px;
+            font-weight: 700;
+        }
+
+        .score-label {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .results-message {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 15px;
+        }
+
+        .results-detail {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .review-list {
+            background: #f8f9fb;
+            border-radius: 8px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .review-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e4e8;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-item-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .review-status {
+            font-size: 18px;
+        }
+
+        .review-question {
+            font-weight: 600;
+            color: #333;
+            font-size: 15px;
+        }
+
+        .review-answer {
+            font-size: 14px;
+            color: #666;
+            margin-left: 28px;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-container {
+                border-radius: 0;
+            }
+
+            .quiz-header {
+                padding: 20px;
+            }
+
+            .quiz-header h1 {
+                font-size: 22px;
+            }
+
+            .question-container {
+                padding: 25px;
+            }
+
+            .button-container {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>QuickBooks Desktop Knowledge Check</h1>
+            <p>Test your understanding of QuickBooks Desktop fundamentals</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <!-- Question 1 -->
+        <div class="question-container active" data-question="1">
+            <div class="question-number">Question 1 of 6</div>
+            <div class="question-text">Where do you go to create a new invoice?</div>
+            <div class="options">
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">File → New Company</div>
+                </div>
+                <div class="option" data-answer="correct">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Customers → Create Invoices</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Vendors → Enter Bills</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Reports → Company & Financial</div>
+                </div>
+            </div>
+            <div class="feedback">
+                <span class="feedback-icon"></span>
+                <span class="feedback-text"></span>
+            </div>
+        </div>
+
+        <!-- Question 2 -->
+        <div class="question-container" data-question="2">
+            <div class="question-number">Question 2 of 6</div>
+            <div class="question-text">Where do you access company preferences?</div>
+            <div class="options">
+                <div class="option" data-answer="correct">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Edit → Preferences</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">File → Utilities</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Company → Chart of Accounts</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Reports → Preferences</div>
+                </div>
+            </div>
+            <div class="feedback">
+                <span class="feedback-icon"></span>
+                <span class="feedback-text"></span>
+            </div>
+        </div>
+
+        <!-- Question 3 -->
+        <div class="question-container" data-question="3">
+            <div class="question-number">Question 3 of 6</div>
+            <div class="question-text">Where can you view financial reports?</div>
+            <div class="options">
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Banking menu</div>
+                </div>
+                <div class="option" data-answer="correct">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Reports menu</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Customers menu</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Help menu</div>
+                </div>
+            </div>
+            <div class="feedback">
+                <span class="feedback-icon"></span>
+                <span class="feedback-text"></span>
+            </div>
+        </div>
+
+        <!-- Question 4 -->
+        <div class="question-container" data-question="4">
+            <div class="question-number">Question 4 of 6</div>
+            <div class="scenario-box">
+                <div class="scenario-label">Scenario</div>
+                <div class="scenario-text">A customer receives an invoice today and will pay in 30 days.</div>
+            </div>
+            <div class="question-text">What is the correct QuickBooks transaction type?</div>
+            <div class="options">
+                <div class="option" data-answer="correct">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Invoice</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Sales Receipt</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Check</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Bill</div>
+                </div>
+            </div>
+            <div class="feedback">
+                <span class="feedback-icon"></span>
+                <span class="feedback-text"></span>
+            </div>
+        </div>
+
+        <!-- Question 5 -->
+        <div class="question-container" data-question="5">
+            <div class="question-number">Question 5 of 6</div>
+            <div class="scenario-box">
+                <div class="scenario-label">Scenario</div>
+                <div class="scenario-text">A customer pays cash at the time of service.</div>
+            </div>
+            <div class="question-text">What is the correct QuickBooks transaction type?</div>
+            <div class="options">
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Invoice</div>
+                </div>
+                <div class="option" data-answer="correct">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Sales Receipt</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Check</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Receive Payment</div>
+                </div>
+            </div>
+            <div class="feedback">
+                <span class="feedback-icon"></span>
+                <span class="feedback-text"></span>
+            </div>
+        </div>
+
+        <!-- Question 6 -->
+        <div class="question-container" data-question="6">
+            <div class="question-number">Question 6 of 6</div>
+            <div class="scenario-box">
+                <div class="scenario-label">Scenario</div>
+                <div class="scenario-text">While reconciling a bank account, you notice a transaction in QuickBooks that does not appear on the bank statement.</div>
+            </div>
+            <div class="question-text">What should you do first?</div>
+            <div class="options">
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Delete the transaction</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Mark it as reconciled anyway</div>
+                </div>
+                <div class="option" data-answer="correct">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Investigate the date and amount</div>
+                </div>
+                <div class="option" data-answer="incorrect">
+                    <div class="option-radio"></div>
+                    <div class="option-text">Create a journal entry</div>
+                </div>
+            </div>
+            <div class="feedback">
+                <span class="feedback-icon"></span>
+                <span class="feedback-text"></span>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="results-container">
+            <div class="score-circle">
+                <div class="score-number" id="scoreNumber">0</div>
+                <div class="score-label">out of 6</div>
+            </div>
+            <div class="results-message" id="resultsMessage"></div>
+            <div class="results-detail">You've completed the QuickBooks Desktop Knowledge Check</div>
+            <div class="review-list" id="reviewList"></div>
+            <div class="button-container">
+                <button class="btn btn-primary" onclick="restartQuiz()">Retake Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Where do you go to create a new invoice?",
+                correctFeedback: "Correct! Invoices are created from the Customers menu.",
+                incorrectFeedback: "Not quite. Invoices are created from the Customers menu."
+            },
+            {
+                question: "Where do you access company preferences?",
+                correctFeedback: "Correct! Company-wide settings are managed under Edit → Preferences.",
+                incorrectFeedback: "Not quite. Company-wide settings are managed under Edit → Preferences."
+            },
+            {
+                question: "Where can you view financial reports?",
+                correctFeedback: "Correct! All financial and management reports are found under Reports.",
+                incorrectFeedback: "Not quite. All financial and management reports are found under Reports."
+            },
+            {
+                question: "A customer receives an invoice today and will pay in 30 days.",
+                correctFeedback: "Correct! Use an Invoice when payment will be received later.",
+                incorrectFeedback: "Not quite. Use an Invoice when payment will be received later."
+            },
+            {
+                question: "A customer pays cash at the time of service.",
+                correctFeedback: "Correct! A Sales Receipt records immediate payment at the point of sale.",
+                incorrectFeedback: "Not quite. A Sales Receipt records immediate payment at the point of sale."
+            },
+            {
+                question: "While reconciling a bank account, you notice a transaction in QuickBooks that does not appear on the bank statement.",
+                correctFeedback: "Correct! Always investigate discrepancies first. Transactions may belong to a different period or contain data entry errors.",
+                incorrectFeedback: "Not quite. Always investigate discrepancies first. Transactions may belong to a different period or contain data entry errors."
+            }
+        ];
+
+        let currentQuestion = 1;
+        let score = 0;
+        let answered = false;
+        let userAnswers = [];
+
+        // Initialize quiz
+        document.querySelectorAll('.question-container').forEach((container, index) => {
+            const options = container.querySelectorAll('.option');
+            options.forEach(option => {
+                option.addEventListener('click', () => selectOption(option, index + 1));
+            });
+        });
+
+        function selectOption(selectedOption, questionNum) {
+            if (answered) return;
+
+            const container = document.querySelector(`[data-question="${questionNum}"]`);
+            const options = container.querySelectorAll('.option');
+            
+            // Remove previous selection
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selection to clicked option
+            selectedOption.classList.add('selected');
+        }
+
+        function submitAnswer() {
+            if (answered) return;
+
+            const container = document.querySelector(`[data-question="${currentQuestion}"]`);
+            const selectedOption = container.querySelector('.option.selected');
+
+            if (!selectedOption) {
+                alert('Please select an answer before continuing.');
+                return;
+            }
+
+            answered = true;
+            const isCorrect = selectedOption.dataset.answer === 'correct';
+            const feedback = container.querySelector('.feedback');
+            const feedbackText = container.querySelector('.feedback-text');
+            const feedbackIcon = container.querySelector('.feedback-icon');
+
+            // Mark correct and incorrect
+            const options = container.querySelectorAll('.option');
+            options.forEach(opt => {
+                if (opt.dataset.answer === 'correct') {
+                    opt.classList.add('correct');
+                }
+                if (opt === selectedOption && !isCorrect) {
+                    opt.classList.add('incorrect');
+                }
+                opt.style.pointerEvents = 'none';
+            });
+
+            // Show feedback
+            if (isCorrect) {
+                score++;
+                feedback.classList.add('correct', 'show');
+                feedbackIcon.textContent = '✓';
+                feedbackText.textContent = quizData[currentQuestion - 1].correctFeedback;
+            } else {
+                feedback.classList.add('incorrect', 'show');
+                feedbackIcon.textContent = '✗';
+                feedbackText.textContent = quizData[currentQuestion - 1].incorrectFeedback;
+            }
+
+            // Store answer
+            userAnswers.push({
+                question: quizData[currentQuestion - 1].question,
+                correct: isCorrect,
+                userAnswer: selectedOption.querySelector('.option-text').textContent
+            });
+
+            // Update button
+            document.getElementById('submitBtn').textContent = currentQuestion === 6 ? 'See Results' : 'Next Question';
+        }
+
+        function nextQuestion() {
+            if (!answered) {
+                submitAnswer();
+                return;
+            }
+
+            if (currentQuestion === 6) {
+                showResults();
+                return;
+            }
+
+            // Move to next question
+            document.querySelector(`[data-question="${currentQuestion}"]`).classList.remove('active');
+            currentQuestion++;
+            document.querySelector(`[data-question="${currentQuestion}"]`).classList.add('active');
+            answered = false;
+
+            // Update progress
+            updateProgress();
+
+            // Reset button
+            document.getElementById('submitBtn').textContent = 'Submit Answer';
+        }
+
+        function previousQuestion() {
+            if (currentQuestion === 1) return;
+
+            document.querySelector(`[data-question="${currentQuestion}"]`).classList.remove('active');
+            currentQuestion--;
+            document.querySelector(`[data-question="${currentQuestion}"]`).classList.add('active');
+            answered = true;
+
+            updateProgress();
+            document.getElementById('submitBtn').textContent = 'Next Question';
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion - 1) / 6) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showResults() {
+            // Hide all questions
+            document.querySelectorAll('.question-container').forEach(q => q.style.display = 'none');
+
+            // Show results
+            const resultsContainer = document.querySelector('.results-container');
+            resultsContainer.classList.add('show');
+
+            // Update score
+            document.getElementById('scoreNumber').textContent = score;
+
+            // Update message
+            const percentage = (score / 6) * 100;
+            let message = '';
+            if (percentage === 100) {
+                message = 'Perfect Score! Outstanding! 🎉';
+            } else if (percentage >= 80) {
+                message = 'Great Job! Well Done! 👏';
+            } else if (percentage >= 60) {
+                message = 'Good Effort! Keep Learning! 📚';
+            } else {
+                message = 'Keep Practicing! You\'ll Get There! 💪';
+            }
+            document.getElementById('resultsMessage').textContent = message;
+
+            // Show review
+            const reviewList = document.getElementById('reviewList');
+            let reviewHTML = '<h3 style="margin-bottom: 20px; color: #2b67a1;">Review Your Answers</h3>';
+            userAnswers.forEach((answer, index) => {
+                reviewHTML += `
+                    <div class="review-item">
+                        <div class="review-item-header">
+                            <span class="review-status">${answer.correct ? '✓' : '✗'}</span>
+                            <span class="review-question">Question ${index + 1}</span>
+                        </div>
+                        <div class="review-answer">Your answer: ${answer.userAnswer}</div>
+                    </div>
+                `;
+            });
+            reviewList.innerHTML = reviewHTML;
+
+            // Update progress to 100%
+            document.getElementById('progressBar').style.width = '100%';
+        }
+
+        function restartQuiz() {
+            currentQuestion = 1;
+            score = 0;
+            answered = false;
+            userAnswers = [];
+
+            // Reset all questions
+            document.querySelectorAll('.question-container').forEach((container, index) => {
+                container.style.display = index === 0 ? 'block' : 'none';
+                container.classList.remove('active');
+                if (index === 0) container.classList.add('active');
+
+                // Reset options
+                const options = container.querySelectorAll('.option');
+                options.forEach(opt => {
+                    opt.classList.remove('selected', 'correct', 'incorrect');
+                    opt.style.pointerEvents = 'auto';
+                });
+
+                // Reset feedback
+                const feedback = container.querySelector('.feedback');
+                feedback.classList.remove('show', 'correct', 'incorrect');
+            });
+
+            // Hide results
+            document.querySelector('.results-container').classList.remove('show');
+
+            // Reset progress
+            updateProgress();
+
+            // Reset button
+            document.getElementById('submitBtn').textContent = 'Submit Answer';
+        }
+
+        // Add navigation buttons
+        document.querySelectorAll('.question-container').forEach(container => {
+            const buttonContainer = document.createElement('div');
+            buttonContainer.className = 'button-container';
+            buttonContainer.innerHTML = `
+                <button class="btn btn-secondary" onclick="previousQuestion()" id="prevBtn">Previous</button>
+                <button class="btn btn-primary" onclick="nextQuestion()" id="submitBtn">Submit Answer</button>
+            `;
+            container.appendChild(buttonContainer);
+        });
+
+        // Update previous button visibility
+        function updateButtons() {
+            const prevBtn = document.querySelector(`[data-question="${currentQuestion}"] #prevBtn`);
+            if (prevBtn) {
+                prevBtn.style.visibility = currentQuestion === 1 ? 'hidden' : 'visible';
+            }
+        }
+
+        updateButtons();
+        updateProgress();
+    </script>
+</body>
+</html>
